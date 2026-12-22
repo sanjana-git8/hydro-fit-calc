@@ -1,0 +1,270 @@
+{
+  "project_title": "MetWet Style Hydraulic Fitting & Weight Calculator — Rahul Engineering Works",
+  "design_archetype": "ARCHETYPE 4: SWISS & PRECISION HIGH-CONTRAST (Industrial Workshop & Precision Engineering Edition)",
+  "theme_mode": "LIGHT_ONLY (Strictly no dark mode as specified — clean white industrial workshop aesthetic with high visibility royal blue and tactile controls)",
+  "colors": {
+    "surfaces": [
+      {
+        "name": "page",
+        "kind": "solid",
+        "bg": "#FFFFFF",
+        "on_bg": "#111827",
+        "on_bg_muted": "#4B5563",
+        "roles": {
+          "link": "#1E88E5",
+          "error": "#DC2626",
+          "success": "#16A34A"
+        }
+      },
+      {
+        "name": "card_container",
+        "kind": "solid",
+        "bg": "#FFFFFF",
+        "on_bg": "#111827",
+        "on_bg_muted": "#4B5563",
+        "roles": {
+          "border": "#E2E8F0",
+          "brand_badge": "#1E88E5"
+        }
+      },
+      {
+        "name": "top_selector_bar",
+        "kind": "solid",
+        "bg": "#1E88E5",
+        "on_bg": "#FFFFFF",
+        "on_bg_muted": "#DBEAFE",
+        "roles": {
+          "dropdown_bg": "#1565C0",
+          "dropdown_hover": "#0D47A1",
+          "dropdown_border": "#60A5FA",
+          "badge_density": "#93C5FD"
+        }
+      },
+      {
+        "name": "input_surface",
+        "kind": "solid",
+        "bg": "#F3F6FA",
+        "on_bg": "#111827",
+        "on_bg_muted": "#64748B",
+        "roles": {
+          "border": "#CBD5E1",
+          "focus_ring": "#2563EB"
+        }
+      },
+      {
+        "name": "fit_alert_banner",
+        "kind": "solid",
+        "bg": "#FEF3C7",
+        "on_bg": "#92400E",
+        "on_bg_muted": "#B45309",
+        "roles": {
+          "border": "#F59E0B",
+          "action_btn_bg": "#D97706",
+          "action_btn_text": "#FFFFFF"
+        }
+      },
+      {
+        "name": "drawing_canvas_area",
+        "kind": "solid",
+        "bg": "#FFFFFF",
+        "on_bg": "#0F172A",
+        "on_bg_muted": "#475569",
+        "roles": {
+          "grid_lines": "#E2E8F0",
+          "stroke_primary": "#0F172A",
+          "stroke_dimension": "#2563EB",
+          "stroke_centerline": "#DC2626",
+          "hatch_fill": "#F1F5F9"
+        }
+      },
+      {
+        "name": "output_metric_card",
+        "kind": "solid",
+        "bg": "#F8FAFC",
+        "on_bg": "#0F172A",
+        "on_bg_muted": "#475569",
+        "roles": {
+          "border": "#E2E8F0",
+          "accent_label": "#1E88E5",
+          "value_highlight": "#1E3A8A"
+        }
+      },
+      {
+        "name": "total_cost_bar",
+        "kind": "solid",
+        "bg": "#0F172A",
+        "on_bg": "#FFFFFF",
+        "on_bg_muted": "#94A3B8",
+        "roles": {
+          "price_accent": "#38BDF8",
+          "rate_tag": "#64748B"
+        }
+      },
+      {
+        "name": "modal_surface",
+        "kind": "solid",
+        "bg": "#FFFFFF",
+        "on_bg": "#111827",
+        "on_bg_muted": "#4B5563",
+        "roles": {
+          "table_header_bg": "#F1F5F9",
+          "table_border": "#E2E8F0",
+          "row_hover": "#F8FAFC"
+        }
+      }
+    ],
+    "accent": "#1E88E5",
+    "on_accent": "#FFFFFF",
+    "secondary_accent": "#2563EB",
+    "warning_amber": "#F59E0B",
+    "danger_red": "#DC2626",
+    "success_green": "#16A34A"
+  },
+  "typography": {
+    "primary_font": "Plus Jakarta Sans Variable",
+    "mono_font": "JetBrains Mono Variable",
+    "css_import": "@import '@fontsource-variable/plus-jakarta-sans';\n@import '@fontsource-variable/jetbrains-mono';",
+    "scale_px": {
+      "display": 36,
+      "h1": 28,
+      "h2": 22,
+      "h3": 18,
+      "body": 16,
+      "caption": 14
+    },
+    "font_weight_map": {
+      "light": 300,
+      "regular": 400,
+      "medium": 500,
+      "semibold": 600,
+      "bold": 700,
+      "heavy": 800
+    }
+  },
+  "entry_surfaces": {
+    "/": "MetWet mobile-first centered workspace — brand header top right with 'My Shapes & Heads' manager, royal blue 2-column top selector bar, dynamic head config with amber alerts, parameter fields, live SVG engineering cross-section blueprint, and 4-quadrant weight results + sticky cost bar"
+  },
+  "layout_strategy": {
+    "viewport_handling": "Max width md:max-w-xl lg:max-w-2xl mx-auto min-h-screen bg-slate-50 md:py-6 p-0 md:px-4",
+    "container_card": "bg-white border-x md:border md:rounded-2xl shadow-sm border-slate-200 overflow-hidden flex flex-col",
+    "grid_structure": "Step 1 Top Bar (2 cols on blue header) -> Step 2 Dynamic Head Selectors & Dimensions -> Action Buttons (Calculate/Reset) -> Step 3 Interactive Blueprint & Dual-Unit Metric Grid -> Sticky Total Cost Bar",
+    "spacing": "Generous touch targets (min 44px for dropdowns/buttons), gap-3 to gap-4 between logical calculator segments, p-4 to p-6 inner content padding"
+  },
+  "components": {
+    "Header": {
+      "path": "frontend/src/components/calculator/Header.tsx",
+      "description": "Clean white header with Rahul Engineering Works workshop badge, MetWet badge, quick unit toggle (mm/inch), and 'My Shapes & Heads' trigger button with settings gear/folder icon"
+    },
+    "TopSelectorBar": {
+      "path": "frontend/src/components/calculator/TopSelectorBar.tsx",
+      "description": "Vibrant royal blue (#1E88E5) prominent bar hosting Body Shape & Size Dropdown (Tee Tiny/Small/Big, Elbow Tiny/Small/Big, Hex Adaptor 22-41mm) and Material Dropdown with real-time density pill display (e.g., 7.85 g/cm³)"
+    },
+    "HeadConfigurator": {
+      "path": "frontend/src/components/calculator/HeadConfigurator.tsx",
+      "description": "Dynamically displays head pickers based on selected body: Top/Bottom/Side for Tee; Top/Side for Elbow; Top/Bottom for Hex Adaptor. Includes smart sizing validation that shows a bright amber alert banner if head diameter/thread exceeds body size with one-click 'Auto-Fix Body Size' recommendation"
+    },
+    "ParameterInputs": {
+      "path": "frontend/src/components/calculator/ParameterInputs.tsx",
+      "description": "Light gray (#F3F6FA) input boxes for Quantity, Rate (₹/kg), Core Inner Diameter (ID mm), Outer Neck parameters, Unit switch. Features big bright royal blue 'Calculate Weight & Drawing' button and light gray 'Reset' button"
+    },
+    "TechnicalDrawing": {
+      "path": "frontend/src/components/calculator/TechnicalDrawing.tsx",
+      "description": "Crisp SVG cross-section blueprint rendered on white with subtle 10px slate grid pattern. Features toggle between 'Finished Drawing' (threads, chamfers, sealing face, BSP cone angles 60°/37°) and 'Drill Prep Drawing' (pilot drill depth, stepped bore diameters, tapping drill sizes). Dynamic dimension extension lines with arrows and mm/inch tags. Actions: Download PNG, Copy Drawing Link / Share, Fullscreen Zoom modal"
+    },
+    "ResultsDisplay": {
+      "path": "frontend/src/components/calculator/ResultsDisplay.tsx",
+      "description": "4 rounded metric cards: Kilogram (kg), Gram (g), Pound (lbs), Ounce (oz), plus a prominent Total Cost Bar (₹XX.XX) with unit price breakdown and material volume stats"
+    },
+    "ShapesAndHeadsModal": {
+      "path": "frontend/src/components/calculator/ShapesAndHeadsModal.tsx",
+      "description": "Full-featured management modal with tabs for 'Bodies' and 'Heads (30+ BSP/NPT/Metric/JIC threads)'. Allows creating custom body sizes, custom head thread configurations, editing standard dimensions, JSON export/import backup, and reset to preloaded industrial presets"
+    }
+  },
+  "data_models_and_starter_presets": {
+    "materials": [
+      {"id": "ms", "name": "Steel / MS (Mild Steel)", "density": 7.85, "unit": "g/cm³", "default_rate": 85},
+      {"id": "ss304", "name": "Stainless Steel 304 (SS304)", "density": 7.93, "unit": "g/cm³", "default_rate": 240},
+      {"id": "ss316", "name": "Stainless Steel 316 (SS316)", "density": 8.00, "unit": "g/cm³", "default_rate": 340},
+      {"id": "en8", "name": "EN-8 Carbon Steel", "density": 7.85, "unit": "g/cm³", "default_rate": 95},
+      {"id": "brass", "name": "High Grade Brass (IS 319)", "density": 8.50, "unit": "g/cm³", "default_rate": 550},
+      {"id": "pvc", "name": "Industrial PVC / Delrin", "density": 1.38, "unit": "g/cm³", "default_rate": 180}
+    ],
+    "bodies": [
+      {"id": "tee_tiny", "category": "Tee", "size": "Tiny", "ports": 3, "cube_w": 22, "cube_h": 22, "cube_d": 22, "max_head_od": 18, "desc": "Tee Body 22mm Cube (3 heads: Top, Bottom, Side)"},
+      {"id": "tee_small", "category": "Tee", "size": "Small", "ports": 3, "cube_w": 28, "cube_h": 28, "cube_d": 28, "max_head_od": 25, "desc": "Tee Body 28mm Cube (3 heads: Top, Bottom, Side)"},
+      {"id": "tee_big", "category": "Tee", "size": "Big", "ports": 3, "cube_w": 38, "cube_h": 38, "cube_d": 38, "max_head_od": 35, "desc": "Tee Body 38mm Cube (3 heads: Top, Bottom, Side)"},
+      {"id": "elbow_tiny", "category": "Elbow", "size": "Tiny", "ports": 2, "cube_w": 22, "cube_h": 22, "cube_d": 22, "max_head_od": 18, "desc": "Elbow Body 22mm (2 heads: Top, Side)"},
+      {"id": "elbow_small", "category": "Elbow", "size": "Small", "ports": 2, "cube_w": 28, "cube_h": 28, "cube_d": 28, "max_head_od": 25, "desc": "Elbow Body 28mm (2 heads: Top, Side)"},
+      {"id": "elbow_big", "category": "Elbow", "size": "Big", "ports": 2, "cube_w": 38, "cube_h": 38, "cube_d": 38, "max_head_od": 35, "desc": "Elbow Body 38mm (2 heads: Top, Side)"},
+      {"id": "hex_22", "category": "Hex Adaptor", "size": "22mm Hex", "ports": 2, "hex_a_f": 22, "length": 26, "max_head_od": 20, "desc": "Hex Adaptor 22 A/F (2 heads: Top, Bottom)"},
+      {"id": "hex_24", "category": "Hex Adaptor", "size": "24mm Hex", "ports": 2, "hex_a_f": 24, "length": 28, "max_head_od": 22, "desc": "Hex Adaptor 24 A/F (2 heads: Top, Bottom)"},
+      {"id": "hex_27", "category": "Hex Adaptor", "size": "27mm Hex", "ports": 2, "hex_a_f": 27, "length": 32, "max_head_od": 25, "desc": "Hex Adaptor 27 A/F (2 heads: Top, Bottom)"},
+      {"id": "hex_30", "category": "Hex Adaptor", "size": "30mm Hex", "ports": 2, "hex_a_f": 30, "length": 36, "max_head_od": 28, "desc": "Hex Adaptor 30 A/F (2 heads: Top, Bottom)"},
+      {"id": "hex_36", "category": "Hex Adaptor", "size": "36mm Hex", "ports": 2, "hex_a_f": 36, "length": 42, "max_head_od": 34, "desc": "Hex Adaptor 36 A/F (2 heads: Top, Bottom)"},
+      {"id": "hex_41", "category": "Hex Adaptor", "size": "41mm Hex", "ports": 2, "hex_a_f": 41, "length": 48, "max_head_od": 38, "desc": "Hex Adaptor 41 A/F (2 heads: Top, Bottom)"}
+    ],
+    "starter_heads": [
+      {"id": "bsp_1_male", "name": "1\" BSP Male (60° Cone)", "thread_type": "BSP Male", "major_dia": 33.25, "pitch": 2.309, "length": 19.0, "drill_dia": 24.0, "drill_depth": 22.0, "cone_angle": "60°", "min_body_od": 36},
+      {"id": "bsp_1_swivel", "name": "1\" BSP Swivel Female Nipple", "thread_type": "BSP Swivel", "major_dia": 33.25, "pitch": 2.309, "length": 21.0, "drill_dia": 26.0, "drill_depth": 24.0, "cone_angle": "60° Swivel", "min_body_od": 36},
+      {"id": "bsp_3_4_male", "name": "3/4\" BSP Male (60° Cone)", "thread_type": "BSP Male", "major_dia": 26.44, "pitch": 1.814, "length": 16.0, "drill_dia": 19.0, "drill_depth": 18.0, "cone_angle": "60°", "min_body_od": 28},
+      {"id": "bsp_3_4_female", "name": "3/4\" BSP Female Fixed", "thread_type": "BSP Female", "major_dia": 26.44, "pitch": 1.814, "length": 17.5, "drill_dia": 24.2, "drill_depth": 20.0, "cone_angle": "Flat Seat", "min_body_od": 30},
+      {"id": "bsp_1_2_male", "name": "1/2\" BSP Male (60° Cone)", "thread_type": "BSP Male", "major_dia": 20.95, "pitch": 1.814, "length": 14.5, "drill_dia": 13.0, "drill_depth": 16.0, "cone_angle": "60°", "min_body_od": 24},
+      {"id": "bsp_1_2_female", "name": "1/2\" BSP Female Swivel", "thread_type": "BSP Female", "major_dia": 20.95, "pitch": 1.814, "length": 15.0, "drill_dia": 18.6, "drill_depth": 17.0, "cone_angle": "60° Inverted", "min_body_od": 24},
+      {"id": "bsp_3_8_male", "name": "3/8\" BSP Male (60° Cone)", "thread_type": "BSP Male", "major_dia": 16.66, "pitch": 1.337, "length": 12.0, "drill_dia": 9.5, "drill_depth": 14.0, "cone_angle": "60°", "min_body_od": 20},
+      {"id": "bsp_3_8_female", "name": "3/8\" BSP Female Fixed", "thread_type": "BSP Female", "major_dia": 16.66, "pitch": 1.337, "length": 13.0, "drill_dia": 15.0, "drill_depth": 15.0, "cone_angle": "Flat / O-ring", "min_body_od": 20},
+      {"id": "bsp_1_4_male", "name": "1/4\" BSP Male (60° Cone)", "thread_type": "BSP Male", "major_dia": 13.16, "pitch": 1.337, "length": 11.0, "drill_dia": 6.5, "drill_depth": 12.0, "cone_angle": "60°", "min_body_od": 16},
+      {"id": "bsp_1_4_female", "name": "1/4\" BSP Female Swivel", "thread_type": "BSP Female", "major_dia": 13.16, "pitch": 1.337, "length": 12.0, "drill_dia": 11.4, "drill_depth": 13.5, "cone_angle": "60° Inverted", "min_body_od": 16},
+      {"id": "bsp_1_8_male", "name": "1/8\" BSP Male", "thread_type": "BSP Male", "major_dia": 9.73, "pitch": 0.907, "length": 8.5, "drill_dia": 4.5, "drill_depth": 10.0, "cone_angle": "60°", "min_body_od": 14},
+      {"id": "metric_m18_male", "name": "M18x1.5 Metric Male (24° Light)", "thread_type": "Metric Light", "major_dia": 18.00, "pitch": 1.500, "length": 12.0, "drill_dia": 10.0, "drill_depth": 14.0, "cone_angle": "24° Light DIN", "min_body_od": 22},
+      {"id": "metric_m22_male", "name": "M22x1.5 Metric Male (24° Light)", "thread_type": "Metric Light", "major_dia": 22.00, "pitch": 1.500, "length": 14.0, "drill_dia": 12.0, "drill_depth": 16.0, "cone_angle": "24° Light DIN", "min_body_od": 27},
+      {"id": "jic_3_4_male", "name": "3/4\"-16 UNF (JIC 37° Male)", "thread_type": "JIC 37°", "major_dia": 19.05, "pitch": 1.587, "length": 14.0, "drill_dia": 10.0, "drill_depth": 16.0, "cone_angle": "37° Flare", "min_body_od": 24},
+      {"id": "npt_1_2_male", "name": "1/2\" NPT Taper Male", "thread_type": "NPT Taper", "major_dia": 21.22, "pitch": 1.814, "length": 17.0, "drill_dia": 12.5, "drill_depth": 18.0, "cone_angle": "1°47' Taper", "min_body_od": 26}
+    ]
+  },
+  "interactive_and_testing_attributes": {
+    "data_testids": {
+      "body_shape_select": "body-shape-select",
+      "material_select": "material-select",
+      "density_display": "density-display",
+      "head_select_top": "head-select-top",
+      "head_select_bottom": "head-select-bottom",
+      "head_select_side": "head-select-side",
+      "fit_alert_banner": "fit-alert-banner",
+      "auto_fix_body_btn": "auto-fix-body-btn",
+      "quantity_input": "quantity-input",
+      "rate_input": "rate-input",
+      "unit_toggle_mm": "unit-toggle-mm",
+      "unit_toggle_inch": "unit-toggle-inch",
+      "calculate_btn": "calculate-btn",
+      "reset_btn": "reset-btn",
+      "drawing_toggle_finished": "drawing-toggle-finished",
+      "drawing_toggle_drill_prep": "drawing-toggle-drill-prep",
+      "download_drawing_btn": "download-drawing-btn",
+      "share_drawing_btn": "share-drawing-btn",
+      "weight_kg_val": "weight-kg-val",
+      "weight_g_val": "weight-g-val",
+      "weight_lbs_val": "weight-lbs-val",
+      "weight_oz_val": "weight-oz-val",
+      "total_cost_val": "total-cost-val",
+      "manage_shapes_modal_btn": "manage-shapes-modal-btn",
+      "export_json_btn": "export-json-btn",
+      "import_json_btn": "import-json-btn"
+    }
+  },
+  "motion_and_micro_interactions": {
+    "active_state_transitions": "transition: transform 0.15s ease, background-color 0.15s ease, border-color 0.15s ease",
+    "calculate_trigger": "Spring pop on calculate button click (scale: 0.98 -> 1.0) with instant drawing dimension line draw-in",
+    "drawing_view_switch": "Smooth crossfade (opacity: 0 -> 1 in 180ms) between Finished Drawing and Drill Prep Drawing",
+    "alert_entrance": "Slide down + fade-in (translate-y-[-4px] to translate-y-0) when head size exceeds body tolerance",
+    "toast_notifications": "Sonner toasts for 'PNG drawing downloaded', 'Calculation copied to clipboard', 'Database backup imported/exported'"
+  },
+  "instructions_to_main_agent": [
+    "1. Strict Light Theme: Never inject dark classes into body or enable dark variant toggle. Background is crisp #FFFFFF with subtle #F3F6FA input boxes and #1E88E5 blue accents.",
+    "2. Top Blue Selector Bar: Make this look directly like the signature MetWet Android/iOS app header bar — two clean white text dropdowns with high-contrast text and a density pill.",
+    "3. Fit Alert Algorithm: If selected head major_dia or min_body_od > body.max_head_od, immediately render the amber alert banner '#FEF3C7' suggesting the exact smallest compatible body size with an 'Auto-Fix' click handler.",
+    "4. Precision Engineering SVG: Build dynamic procedural SVG cross-sections for Tee, Elbow, and Hex Adaptors with correct hatch patterns (45-degree angle lines), center dashed red lines, clear blue dimension arrows, and mm tags that update automatically as heads and dimensions change.",
+    "5. Weight Physics Formula: Calculate solid bounding volume minus core bore volume + add thread head extensions volume * material density. Provide dual display (Metric: kg & g, Imperial: lbs & oz) and calculate Total Cost = Rate * Total Weight (kg) * Quantity.",
+    "6. My Shapes & Heads Storage: Initialize with 30+ hydraulic threads (BSP Male, BSP Female Swivel, JIC, NPT, Metric DIN Light/Heavy) in localStorage. Allow adding new thread/body specs, editing diameters, exporting JSON file, and importing JSON file.",
+    "7. All buttons and interactive controls must have data-testid specified in interactive_and_testing_attributes for regression testing."
+  ]
+}

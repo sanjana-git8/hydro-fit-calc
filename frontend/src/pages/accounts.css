@@ -1,0 +1,64 @@
+﻿.accounts { background: #f3f6f8; min-height:100svh; color:#152e3d; font-family:system-ui,sans-serif; }
+.account-top { background:#173747; color:white; display:flex; align-items:center; justify-content:space-between; gap:1rem; padding:1rem max(1rem,calc((100vw - 1120px)/2)); font-size:.87rem; }
+.account-top a { font-weight:650; }
+.account-top span { text-align:right; }
+.account-shell { max-width:1160px; margin:auto; display:grid; grid-template-columns:12rem minmax(0,1fr); gap:2rem; padding:2rem 1.25rem; }
+.account-nav { padding:1rem 0; }
+.account-nav strong { display:block; padding:0 .8rem .8rem; }
+.account-nav nav { display:grid; gap:.25rem; }
+.account-nav button { text-align:left; min-height:44px; padding:.55rem .8rem; border-radius:.5rem; }
+.account-nav [aria-current=page] { background:#d9ece8; color:#14574d; font-weight:700; }
+.account-nav small,.account-row small { display:block; color:#536977; font-size:.78rem; }
+.account-nav small { margin:1rem .8rem; }
+.account-content { min-width:0; display:grid; align-content:start; gap:1.2rem; }
+.account-heading { display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:.6rem; }
+.account-heading p,.account-document>p { color:#536977; font-size:.9rem; }
+.accounts h1 { font-size:clamp(1.6rem,4vw,2.3rem); line-height:1.2; font-weight:700; letter-spacing:-.035em; }
+.accounts h2 { font-size:1.35rem; font-weight:650; }
+.accounts h3 { font-weight:650; }
+.account-metrics { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:.65rem; }
+.account-metric,.account-panel { background:white; border:1px solid #d9e3e8; border-radius:.85rem; padding:1.25rem; }
+.account-metric:first-child { background:#185448; color:white; border-color:#185448; }
+.account-metric span { font-size:.84rem; }
+.account-metric strong { display:block; font-size:clamp(1.1rem,3vw,1.65rem); font-variant-numeric:tabular-nums; overflow-wrap:anywhere; }
+.account-panel { min-width:0; }
+.account-panel>.account-heading { margin-bottom:1rem; }
+.account-filters { display:flex; flex-wrap:wrap; gap:.5rem; margin-bottom:.7rem; }
+.account-control { width:100%; min-width:0; padding:.6rem .75rem; min-height:44px; border:1px solid #b8c8ce; border-radius:.5rem; background:white; font-size:1rem; }
+.account-panel form label { min-width:0; }
+.account-panel form .account-control { display:block; margin-top:.25rem; }
+.account-filters input { flex:1 1 12rem; }
+.account-filters select { width:auto; }
+.account-primary,.account-secondary { border-radius:.55rem; padding:.55rem 1rem; min-height:44px; font-weight:650; font-size:.9rem; }
+.account-primary { color:white; background:#196450; }
+.account-primary:disabled { opacity:.55; }
+.account-secondary { border:1px solid #bdccd2; background:white; }
+.account-link { color:#17614f; min-height:44px; font-weight:650; }
+.account-row { display:flex; align-items:center; justify-content:space-between; width:100%; gap:1rem; text-align:left; padding:.9rem .25rem; border-top:1px solid #dfe8eb; }
+.account-row:hover { background:#f5f9f8; }
+.account-row b { font-weight:650; }
+.account-number { text-align:right; }
+.accounts { overflow-wrap:anywhere; }
+.account-empty { padding:2rem .5rem; text-align:center; color:#536977; }
+.account-document { display:grid; gap:.7rem; }
+.account-document dl { display:grid;grid-template-columns:auto 1fr;gap:.5rem 1rem;padding:1rem 0;border-block:1px solid #dfe8eb; }
+.account-document dd { text-align:right; font-weight:600; }
+.print-only {display:none}
+@media(max-width:740px) {
+  .account-shell { display:block; padding:.75rem; }
+  .account-nav { padding:0 0 1rem; }
+  .account-nav nav { display:flex; flex-wrap:wrap; }
+  .account-nav button { padding:.5rem .65rem; font-size:.85rem; }
+  .account-nav strong,.account-nav small { padding:0; margin:.35rem 0; }
+  .account-panel,.account-metric { padding:.85rem; }
+  .account-metrics { grid-template-columns:repeat(2,minmax(0,1fr)); }
+  .account-metric:first-child { grid-column:1/-1; }
+}
+@media print {
+  .accounts .no-print { display:none!important; }
+  .accounts .print-only { display:block; }
+  .accounts,.account-metric:first-child { background:white; color:black; }
+  .account-shell,.account-content { display:block; padding:0; }
+  .account-metrics { margin-block:1rem; }
+  .account-panel { border:none; }
+}
