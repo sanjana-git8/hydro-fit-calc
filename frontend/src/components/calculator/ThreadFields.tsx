@@ -12,22 +12,31 @@ const options = (items: readonly string[]) => items.map(item => <option key={ite
 
 export default function ThreadFields({value, change}: {value: Selection; change:(t:Selection)=>void}) {
   const size = threadSize(value);
+  const isFerrule = value.family === "Ferrule Degree";
+  const [series, tube] = value.ferrule.split(" ") as [keyof typeof ferrules,string];
   function changeFamily(name: string) {
     const family = name as Selection["family"];
-    change({...value, family, size:catalog[family][0].name});
+    if (family === "Ferrule Degree") change({...value, family, seal:family, size:tube});
+    else change({...value, family, size:catalog[family][0].name, seal:isFerrule ? "BSP Degree" : value.seal});
   }
   return <div className="space-y-2">
     <div className="grid grid-cols-3 gap-2">
-      <Field label="Thread family" value={value.family} change={changeFamily}>{options(Object.keys(catalog))}</Field>
-      <Field label="Nominal size" value={value.size} change={size => change({...value,size})}>{options(catalog[value.family].map(s => s.name))}</Field>
-      <Field label="Connection" value={value.form} change={form => change({...value,form:form as Selection["form"]})}>{options(forms)}</Field>
+      <Field label="Thread family" value={value.family} change={changeFamily}>{options([...Object.keys(catalog),"Ferrule Degree"])}</Field>
+      {isFerrule ? <Field label="Ferrule size (mm)" value={tube} change={size=>change({...value,size,ferrule:series+" "+size})}>{options(ferrules[series].map(String))}</Field>
+        : <Field label="Nominal size" value={value.size} change={size=>change({...value,size})}>{options(catalog[value.family as keyof typeof catalog].map(s=>s.name))}</Field>}
+      <Field label="Connection" value={value.form} change={form=>change({...value,form:form as Selection["form"]})}>{options(forms)}</Field>
     </div>
-    <p className="text-xs text-slate-600">Ø {size.od.toFixed(2)} mm · {size.tpi ? size.tpi + " TPI" : size.pitch + " mm pitch"}</p>
+    <p className="text-xs text-slate-600">Ø {size.od.toFixed(2)} mm · {size.tpi ? size.tpi+" TPI" : size.pitch+" mm pitch"}</p>
     <div className="grid grid-cols-2 gap-2">
-      <Field label="Head style" value={value.seal} change={seal => change({...value,seal:seal as Selection["seal"]})}>{options(seals)}</Field>
-      {value.seal === "Ferrule Degree" && <Field label="Ferrule size" value={value.ferrule} change={ferrule => change({...value,ferrule})}>
-        {Object.entries(ferrules).map(([series,sizes]) => <optgroup key={series} label={series + " series"}>{options(sizes.map(n => series + " " + n))}</optgroup>)}
-      </Field>}
+      <Field label="Head style" value={value.seal} change={seal=>{
+        if(seal==="Ferrule Degree") changeFamily(seal);
+        else change({...value, ...(isFerrule ? {family:"BSP" as const,size:"1/2"} : {}), seal:seal as Selection["seal"]});
+      }}>{options(seals)}</Field>
+      {isFerrule && <Field label="Ferrule series" value={series} change={v=>{
+        const sizes=ferrules[v as keyof typeof ferrules];
+        const size=String(sizes.includes(Number(tube)) ? tube : sizes[0]);
+        change({...value,size,ferrule:v+" "+size});
+      }}>{options(Object.keys(ferrules))}</Field>}
     </div>
   </div>;
 }

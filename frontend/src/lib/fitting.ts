@@ -38,6 +38,7 @@ export type HeadNumKey = Exclude<keyof Head, "id" | "name" | "style">;
 export interface FittedHead extends Head {
   seal: Selection["seal"];
   pitch: number;
+  tapered: boolean;
   socketOD: number; // envelope of the internal thread for female/swivel ends
 }
 
@@ -139,7 +140,7 @@ export const portDepth = (b: Body, slot: Slot) => (slot === "side" ? halfWidth(b
 /** Internal seat cone of a male head: mouth dia and cone length. */
 export function maleCone(h: Head) {
   if (!h.coneAngle) return { mouth: h.bore, len: 0 };
-  const mouth = Math.max(h.bore, Math.min(h.bore + shop.seatMouthGrowth, h.headOD - 2 * shop.seatWall));
+  const mouth = Math.max(h.bore, Math.min(h.bore + shop.seatMouthGrowth, h.headOD - 2 * Math.min(shop.seatWall,(h.headOD-h.bore)/4)));
   const tan = Math.tan(rad(Math.max(10, Math.min(170, h.coneAngle)) / 2));
   const len = Math.min((mouth - h.bore) / 2 / tan, h.headLen * shop.maxSeatFraction);
   return { mouth, len };
@@ -207,9 +208,9 @@ function fitHead(selection: Selection): FittedHead {
   const headOD = socketOD ? requiredOD + 2 * shop.wall : od;
   const collarDia = Math.max(headOD, requiredOD) + 2 * shop.wall;
   const bore = od * shop.boreRatio;
-  const name = [selection.family, selection.size, form, seal, seal === "Ferrule Degree" && selection.ferrule].filter(Boolean).join(" · ");
+  const name = selection.family === "Ferrule Degree" ? [seal,selection.ferrule+" mm",form].join(" · ") : [selection.family, selection.size, form, seal, seal === "Ferrule Degree" && selection.ferrule].filter(Boolean).join(" · ");
   return {
-    id: name, name, style: form === "Swivel" ? "swivel" : "male", socketOD, pitch, seal,
+    id: name, name, style: form === "Swivel" ? "swivel" : "male", socketOD, pitch, seal, tapered:selection.family==="BSPT" || selection.family==="NPT",
     collarDia, collarThk: Math.max(shop.minCollar, shop.collarRatio * collarDia) + allowance,
     headOD, headLen: Math.max(shop.minTurns * pitch, od * shop.engagementRatio[form]),
     neckDia: headOD * shop.neckRatio, neckLen: pitch * shop.neckPitches,

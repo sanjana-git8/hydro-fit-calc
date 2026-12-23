@@ -36,7 +36,7 @@ export const seals = ["BSP Degree","UNF Degree","Ferrule Degree","O'Ring Face Gr
 export const ferrules = { LL: [4,6,8], L: [6,8,10,12,15,18,22,28,35,42], S: [6,8,10,12,14,16,20,25,30,38] };
 export const forms = ["Male","Swivel","Female"] as const;
 export interface Selection {
-  family: keyof typeof catalog;
+  family: keyof typeof catalog | "Ferrule Degree";
   size: string;
   form: typeof forms[number];
   seal: typeof seals[number];
@@ -44,6 +44,13 @@ export interface Selection {
 }
 export const defaultPort: Selection = { family:"BSP", size:"1/2", form:"Male", seal:"BSP Degree", ferrule:"L 15" };
 export function threadSize(port: Selection) {
+  if (port.family === "Ferrule Degree") {
+    // Tube-side thread sizes from the DIN 2353 fitting catalogue (DICSA).
+    const diameters = {LL:[8,10,12], L:[12,14,16,18,22,26,30,36,45,52], S:[14,16,18,20,22,24,30,36,42,52]};
+    const [series, tube] = port.ferrule.split(" ") as [keyof typeof ferrules,string];
+    const od = diameters[series][ferrules[series].indexOf(Number(tube))];
+    return metric(od, series === "LL" ? 1 : od >= 30 ? 2 : 1.5);
+  }
   const size = catalog[port.family].find(row => row.name === port.size);
   if (!size) throw new Error(`Unknown ${port.family} size ${port.size}`);
   return size;

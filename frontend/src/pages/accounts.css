@@ -1,4 +1,4 @@
-﻿.accounts { background: #f3f6f8; min-height:100svh; color:#152e3d; font-family:system-ui,sans-serif; }
+.accounts { background: #f3f6f8; min-height:100svh; color:#152e3d; font-family:system-ui,sans-serif; }
 .account-top { background:#173747; color:white; display:flex; align-items:center; justify-content:space-between; gap:1rem; padding:1rem max(1rem,calc((100vw - 1120px)/2)); font-size:.87rem; }
 .account-top a { font-weight:650; }
 .account-top span { text-align:right; }
@@ -62,3 +62,8 @@
   .account-metrics { margin-block:1rem; }
   .account-panel { border:none; }
 }
+
+.monthly-report {width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums}
+.monthly-report th,.monthly-report td {padding:.7rem .5rem;border-bottom:1px solid #dfe8eb;text-align:right}
+.monthly-report th:first-child {text-align:left}
+.monthly-report tfoot {font-weight:700}

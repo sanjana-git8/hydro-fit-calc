@@ -11,9 +11,12 @@ export function balance(invoice:Entry, rows:Entry[]) {
 }
 function open():Promise<IDBDatabase> {
   return new Promise((resolve,reject)=>{
-    const req=indexedDB.open("rahul-engineering-books",1);
-    req.onupgradeneeded=()=>req.result.createObjectStore("entries",{keyPath:"id"});
-    req.onsuccess=()=>resolve(req.result);
+    const req=indexedDB.open("rahul-engineering-books",2);
+    req.onupgradeneeded=()=>{
+      if(!req.result.objectStoreNames.contains("entries")) req.result.createObjectStore("entries",{keyPath:"id"});
+      req.result.createObjectStore("customers",{keyPath:"name"});
+    };
+    req.onsuccess=()=>{req.result.onversionchange=()=>req.result.close(); resolve(req.result)};
     req.onerror=()=>reject(req.error);
   });
 }
@@ -42,5 +45,37 @@ export async function saveEntry(row:Entry) {
     };
     tx.oncomplete=()=>{db.close();resolve()};
     tx.onabort=()=>{db.close();reject(new Error(issue || "Could not save the record in browser storage."))};
+  });
+}
+
+export type Customer = {name:string; contact:string};
+export async function customers():Promise<Customer[]> {
+  const db=await open();
+  return new Promise((resolve,reject)=>{
+    const request=db.transaction("customers").objectStore("customers").getAll();
+    request.onsuccess=()=>{db.close();resolve(request.result)};
+    request.onerror=()=>{db.close();reject(request.error)};
+  });
+}
+export async function saveCustomer(profile:Customer,original:string) {
+  const db=await open();
+  return new Promise<void>((resolve,reject)=>{
+    const tx=db.transaction(["customers","entries"],"readwrite");
+    const directory=tx.objectStore("customers"), ledger=tx.objectStore("entries");
+    let reason="Customer could not be saved.";
+    const names=directory.getAllKeys(), records=ledger.getAll();
+    records.onsuccess=()=>{
+      const rows:Entry[]=records.result;
+      const exists=[...names.result.map(String),...rows.filter(r=>r.kind==="Invoice").map(r=>r.party)]
+        .some(name=>name!==original && name.toLowerCase()===profile.name.toLowerCase());
+      if(!profile.name.trim() || exists){reason="Enter a unique customer name.";tx.abort();return;}
+      if(original && original!==profile.name){
+        directory.delete(original);
+        for(const row of rows) if(row.kind!=="Expense" && row.party===original) ledger.put({...row,party:profile.name});
+      }
+      directory.put(profile);
+    };
+    tx.oncomplete=()=>{db.close();resolve()};
+    tx.onabort=()=>{db.close();reject(Error(reason))};
   });
 }

@@ -45,6 +45,11 @@ export default defineConfig(async () => {
       // on the package's own `apply: "serve"`.
       ...(emergentOverlay ? [emergentOverlay] : []),
     ],
+    build: {
+      rolldownOptions: { output: { assetFileNames: asset =>
+        asset.names.includes("eng.traineddata.gz") ? "assets/ocr/eng.traineddata.gz" : "assets/[name]-[hash][extname]"
+      } }
+    },
     resolve: {
       alias: [
         { find: "@", replacement: path.resolve(__dirname, "./src") },

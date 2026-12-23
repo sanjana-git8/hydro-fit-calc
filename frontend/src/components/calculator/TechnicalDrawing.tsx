@@ -5,14 +5,13 @@ import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 import { downloadBlob } from "@/lib/library";
-import { faceCut, fmtDia, fmtLen, halfWidth, headLength, maleCone, n2, portDepth } from "@/lib/fitting";
+import { faceCut, fmtDia, fmtLen, halfWidth, headLength, maleCone, portDepth } from "@/lib/fitting";
 import type { Body, FittedHead, Port, Slot, Unit } from "@/lib/fitting";
 
 type Mode = "finished" | "drill";
 type Pt = [number, number];
 
 const INK = "#111827";
-const DIM = "#1F2937";
 const CL = "#DC2626";
 const FONT = "'JetBrains Mono Variable', 'JetBrains Mono', ui-monospace, monospace";
 
@@ -29,14 +28,6 @@ const PORT_POSE: Record<Slot, (b: Body) => { x: number; y: number; a: number }> 
   bottom: (b) => ({ x: 0, y: b.height / 2, a: 90 }),
   side: (b) => ({ x: halfWidth(b), y: 0, a: 0 }),
 };
-
-/** Local text angle that reads upright once the group rotation is applied. */
-function upright(local: number, group: number) {
-  let g = (((local + group) % 360) + 360) % 360;
-  if (g >= 90 && g < 270) g -= 180;
-  else if (g >= 270) g -= 360;
-  return g - group;
-}
 
 const pts = (p: Pt[]) => p.map(([x, y]) => `${x},${y}`).join(" ");
 const mirror = (up: Pt[]): Pt[] => [...up, ...up.slice().reverse().map(([x, y]): Pt => [x, -y])];
@@ -63,45 +54,24 @@ function Label({ x, y, rot, ctx, children, bold }: { x: number; y: number; rot: 
   );
 }
 
-/** Linear dimension along local x at height y, with extension lines from the outline. */
-function DimAlong({ x1, x2, y, from, label, ctx }: { x1: number; x2: number; y: number; from: number; label: string; ctx: Ctx }) {
-  const s = y >= from ? 1 : -1;
-  const ext = (x: number) => (
-    <line x1={x} y1={from + s * ctx.u * 0.5} x2={x} y2={y + s * ctx.u} stroke={DIM} strokeWidth={ctx.u * 0.08} />
-  );
-  return (
-    <g>
-      {ext(x1)}
-      {ext(x2)}
-      <line x1={x1} y1={y} x2={x2} y2={y} stroke={DIM} strokeWidth={ctx.u * 0.12} markerStart={`url(#${ctx.arrow})`} markerEnd={`url(#${ctx.arrow})`} />
-      <Label x={(x1 + x2) / 2} y={y} rot={upright(0, ctx.A)} ctx={ctx}>
-        {label}
-      </Label>
-    </g>
-  );
-}
-
-/** Diameter dimension across the part at station x; label sits outside on the -y side. */
-function DimAcross({ x, r, label, ctx }: { x: number; r: number; label: string; ctx: Ctx }) {
-  const gap = ctx.u * 1.4;
-  const half = label.length * ctx.fs * 0.31;
-  return (
-    <g>
-      <line x1={x} y1={-r} x2={x} y2={r} stroke={DIM} strokeWidth={ctx.u * 0.12} markerStart={`url(#${ctx.arrow})`} markerEnd={`url(#${ctx.arrow})`} />
-      <line x1={x} y1={-r} x2={x} y2={-r - gap} stroke={DIM} strokeWidth={ctx.u * 0.08} />
-      <Label x={x} y={-r - gap - half} rot={upright(-90, ctx.A)} ctx={ctx}>
-        {label}
-      </Label>
-    </g>
-  );
-}
-
 function headOutline(h: FittedHead): { outer: Pt[]; boreFill: Pt[]; boreEdge: Pt[] } {
   const Rc = h.collarDia / 2, Rn = h.neckDia / 2, Rh = h.headOD / 2, br = h.bore / 2;
   const x1 = h.collarThk, x2 = x1 + h.neckLen, x3 = x2 + h.headLen, L = headLength(h);
   if (h.socketOD) {
     const up: Pt[] = [[0, -Rc], [x1, -Rc], [x1, -Rn], [x2, -Rn], [x2, -Rh], [x3, -Rh]];
-    const edge: Pt[] = [[0, -br], [x2, -br], [x2, -h.socketOD / 2], [L, -h.socketOD / 2]];
+    const root=h.socketOD/2, crest=Math.max(br,root-h.pitch*0.55);
+    // The seat meets the tapped socket at the shoulder. Keep all thread crests inside the wall.
+    const seatLen=h.coneAngle ? Math.min(h.headLen*0.35,(crest-br)/Math.tan(h.coneAngle*Math.PI/360)) : 0;
+    const seatRadius=br+seatLen*Math.tan(h.coneAngle*Math.PI/360);
+    const start=x2+seatLen;
+    const edge: Pt[]=[[0,-br],[x2,-br],[start,-seatRadius],[start,-crest]];
+    for(let x=start;x+h.pitch<L;x+=h.pitch) edge.push([x+h.pitch/2,-root],[x+h.pitch,-crest]);
+    edge.push([L,-root]);
+    if(h.tapered) for(const point of edge) if(point[0]>=start) point[1]+= (L-point[0])/32;
+    if(h.style==="swivel"){
+      const bevel=Math.min(h.pitch,(h.headOD-h.socketOD)/4);
+      up.splice(up.length-2,2,[x2,-Rh+bevel],[x2+bevel,-Rh],[L-bevel,-Rh],[L,-Rh+bevel]);
+    }
     return { outer: mirror(up), boreFill: mirror(edge.map(([x, y]): Pt => [x === 0 ? -0.3 : x, y])), boreEdge: edge };
   }
   const p = h.pitch;
@@ -109,6 +79,7 @@ function headOutline(h: FittedHead): { outer: Pt[]; boreFill: Pt[]; boreEdge: Pt
   const up: Pt[] = [[0, -Rc], [x1, -Rc], [x1, -Rn], [x2, -Rn], [x2, -(Rh - d)]];
   for (let x = x2; x + p <= L - p * 0.4; x += p) up.push([x + p / 2, -Rh], [x + p, -(Rh - d)]);
   up.push([L, -(Rh - d)]);
+  if(h.tapered) for(const point of up) if(point[0]>x2) point[1]+=(point[0]-x2)/32;
   const c = maleCone(h);
   const edge: Pt[] = [[0, -br], [L - c.len, -br], [L, -c.mouth / 2]];
   return { outer: mirror(up), boreFill: mirror([[-0.3, -br], ...edge.slice(1)]), boreEdge: edge };
@@ -118,21 +89,6 @@ function FinishedHead({ h, ctx }: { h: FittedHead; ctx: Ctx }) {
   const { u } = ctx;
   const g = headOutline(h);
   const L = headLength(h);
-  const Rc = h.collarDia / 2;
-  const x1 = h.collarThk, x2 = x1 + h.neckLen;
-  const segs: { a: number; b: number; r: number }[] = [
-    { a: 0, b: x1, r: Rc },
-    { a: x1, b: x2, r: h.neckDia / 2 },
-    { a: x2, b: x2 + h.headLen, r: h.headOD / 2 },
-  ];
-  if (h.coneLen > 0) segs.push({ a: x2 + h.headLen, b: L, r: h.headOD / 2 });
-  const coneLen = h.style === "male" ? maleCone(h).len : 0;
-  const xb = h.socketOD ? x2 / 2 : h.style === "male" ? x2 + Math.max(h.headLen * 0.2, Math.min(h.headLen * 0.7, h.headLen - coneLen - u)) : x2 + h.headLen * 0.75;
-  const coneMid: Pt =
-    h.style === "male"
-      ? [L - coneLen / 2, -(h.bore / 2 + maleCone(h).mouth / 2) / 2]
-      : [x2 + h.headLen + h.coneLen / 2, -(h.headOD / 2 + h.tipDia / 2) / 2];
-  const angleAt: Pt = [L + 4 * u + ctx.fs, -h.headOD / 2 - 2 * u];
   const cut = faceCut(h);
   const edgeLow = g.boreEdge.map(([x, y]): Pt => [x, -y]);
   return (
@@ -151,22 +107,6 @@ function FinishedHead({ h, ctx }: { h: FittedHead; ctx: Ctx }) {
           <polyline points={pts(outline)} fill="none" stroke={INK} strokeWidth={u * 0.18}/>
         </g>;
       })}
-      {segs.map((s, i) => (
-        <DimAlong key={i} x1={s.a} x2={s.b} y={Rc + 3 * u + (i % 2) * 3.6 * u} from={s.r} label={fmtLen(s.b - s.a, ctx.unit)} ctx={ctx} />
-      ))}
-      
-      <DimAcross x={x1 / 2} r={Rc} label={fmtDia(h.collarDia, ctx.unit)} ctx={ctx} />
-      {h.neckLen > 0 && <DimAcross x={x1 + h.neckLen / 2} r={h.neckDia / 2} label={fmtDia(h.neckDia, ctx.unit)} ctx={ctx} />}
-      <DimAcross x={x2 + h.headLen * 0.3} r={h.headOD / 2} label={fmtDia(h.headOD, ctx.unit)} ctx={ctx} />
-      {h.coneLen > 0 && <DimAcross x={L} r={h.tipDia / 2} label={fmtDia(h.tipDia, ctx.unit)} ctx={ctx} />}
-      <line x1={xb} y1={-h.bore / 2} x2={xb} y2={h.bore / 2} stroke={DIM} strokeWidth={u * 0.12} markerStart={`url(#${ctx.arrow})`} markerEnd={`url(#${ctx.arrow})`} />
-      <Label x={xb} y={0} rot={upright(0, ctx.A)} ctx={ctx}>
-        {`Bore ${fmtDia(h.bore, ctx.unit)}`}
-      </Label>
-      {h.coneAngle > 0 && !h.socketOD && <g><line x1={coneMid[0]} y1={coneMid[1]} x2={angleAt[0] - ctx.fs} y2={angleAt[1]} stroke={DIM} strokeWidth={u * 0.1} />
-      <Label x={angleAt[0]} y={angleAt[1]} rot={upright(0, ctx.A)} ctx={ctx} bold>
-        {`${n2(h.coneAngle)}°`}
-      </Label></g>}
     </g>
   );
 }
@@ -181,11 +121,6 @@ function DrillHead({ h, depth, ctx }: { h: FittedHead; depth: number; ctx: Ctx }
     <g>
       <rect x={0} y={-Rc} width={L} height={2 * Rc} fill="#ffffff" stroke={INK} strokeWidth={u * 0.28} />
       <polyline points={pts([[L, -dr], [-depth, -dr], [tip, 0], [-depth, dr], [L, dr]])} fill="none" stroke={INK} strokeWidth={u * 0.18} strokeDasharray={`${u * 1.2} ${u * 0.7}`} />
-      <DimAlong x1={0} x2={L} y={Rc + 3.5 * u} from={Rc} label={`Stock ${fmtDia(h.collarDia, ctx.unit)} × ${fmtLen(L, ctx.unit)}`} ctx={ctx} />
-      <line x1={L * 0.5} y1={-dr} x2={L * 0.5} y2={-Rc - 2.6 * u} stroke={DIM} strokeWidth={u * 0.1} markerStart={`url(#${ctx.arrow})`} />
-      <Label x={L * 0.5} y={-Rc - 4 * u} rot={upright(0, ctx.A)} ctx={ctx} bold>
-        {`Drill ${fmtLen(h.drill, ctx.unit)}, ${fmtLen(L + depth, ctx.unit)} deep`}
-      </Label>
     </g>
   );
 }
@@ -211,7 +146,8 @@ function DrawingSvg({ body, ports, unit, mode, svgRef }: { body: Body; ports: Po
 
   const { hw, hh, minX, maxX, minY, maxY, u, pad } = geo;
   const base: Ctx = { u, fs: 2.7 * u, A: 0, unit, arrow };
-  const vb = { x: minX - pad, y: minY - pad, w: Math.max(maxX - minX + 2 * pad, ...ports.map(p => (p.label.length + p.head.name.length + 5) * 1.55 * u)), h: maxY - minY + 2 * pad };
+  const width=Math.max(maxX-minX+2*pad,160*u);
+  const vb={x:(minX+maxX-width)/2,y:minY-12*u,w:width,h:maxY-minY+(36+ports.length*16)*u};
 
   // Body bores: each port drilled from its face towards the centre.
   const dia = (slot: Slot) => {
@@ -227,14 +163,11 @@ function DrawingSvg({ body, ports, unit, mode, svgRef }: { body: Body; ports: Po
     bores.push({ x: x0, y: -dia("side") / 2, w: hw + 0.5 - x0, h: dia("side") });
   }
 
-  const legend = [`${body.name.toUpperCase()} · ${mode === "finished" ? "FINISHED DRAWING" : "DRILL PREP DRAWING"}`, ...ports.map((p) => `${p.label}: ${p.head.name}`)];
+  const title=body.name+" · "+(mode==="finished"?"Finished drawing":"Drill preparation");
 
   return (
     <svg ref={svgRef} viewBox={`${vb.x} ${vb.y} ${vb.w} ${vb.h}`} xmlns="http://www.w3.org/2000/svg" className="block h-auto w-full" data-testid="technical-drawing-svg">
       <defs>
-        <marker id={arrow} viewBox="0 0 10 10" refX="10" refY="5" markerWidth="9" markerHeight="9" orient="auto-start-reverse" markerUnits="strokeWidth">
-          <path d="M0,1.5 L10,5 L0,8.5 z" fill={DIM} />
-        </marker>
         <pattern id={`${arrow}-hatch`} patternUnits="userSpaceOnUse" width={1.6 * u} height={1.6 * u} patternTransform="rotate(45)">
           <rect width={1.6 * u} height={1.6 * u} fill="#ffffff" />
           <line x1="0" y1="0" x2="0" y2={1.6 * u} stroke={INK} strokeWidth={u * 0.09} />
@@ -246,11 +179,7 @@ function DrawingSvg({ body, ports, unit, mode, svgRef }: { body: Body; ports: Po
       <rect x={vb.x} y={vb.y} width={vb.w} height={vb.h} fill="#ffffff" />
       <rect x={vb.x} y={vb.y} width={vb.w} height={vb.h} fill={`url(#${arrow}-grid)`} />
 
-      {legend.map((t, i) => (
-        <text key={i} x={vb.x + 3 * u} y={vb.y + 4 * u + i * 3.4 * u} fontSize={i === 0 ? 2.8 * u : 2.4 * u} fontWeight={i === 0 ? 700 : 500} fontFamily={FONT} fill={i === 0 ? "#1E88E5" : INK}>
-          {t}
-        </text>
-      ))}
+      <text x={vb.x+3*u} y={vb.y+5*u} fontSize={3*u} fontFamily={FONT} fill={INK}>{title}</text>
 
       {/* body */}
       <rect x={-hw} y={-hh} width={2 * hw} height={2 * hh} fill={mode === "finished" ? `url(#${arrow}-hatch)` : "#ffffff"} stroke={INK} strokeWidth={u * 0.3} />
@@ -263,25 +192,31 @@ function DrawingSvg({ body, ports, unit, mode, svgRef }: { body: Body; ports: Po
       )}
 
       {/* heads */}
-      {ports.map((p) => {
+      {ports.map((p,i) => {
         const pose = PORT_POSE[p.slot](body);
         const ctx: Ctx = { ...base, A: pose.a };
         const depth = portDepth(body, p.slot);
         return (
           <g key={p.slot} transform={`translate(${pose.x} ${pose.y}) rotate(${pose.a})`}>
             {mode === "finished" ? <FinishedHead h={p.head} ctx={ctx} /> : <DrillHead h={p.head} depth={depth} ctx={ctx} />}
-            <DimAlong x1={-depth} x2={headLength(p.head)} y={p.head.collarDia / 2 + 11 * u} from={p.head.collarDia / 2}
-              label={`C/F ${fmtLen(depth + headLength(p.head), unit)}`} ctx={ctx} />
+            <Label x={headLength(p.head)+5*u} y={0} rot={-pose.a} ctx={ctx} bold>{i+1}</Label>
             <line x1={-depth} y1={0} x2={headLength(p.head) + 3 * u} y2={0} stroke={CL} strokeWidth={u * 0.12} strokeDasharray={`${u * 3} ${u * 0.8} ${u * 0.6} ${u * 0.8}`} />
           </g>
         );
       })}
 
-      {/* body dimensions */}
-      <g transform="rotate(90)">
-        <DimAlong x1={-hh} x2={hh} y={-(minX - 7 * u)} from={hw} label={fmtLen(body.height, unit)} ctx={{ ...base, A: 90 }} />
+      <g fontFamily={FONT} fill={INK} fontSize={2.45*u}>
+        <text x={vb.x+3*u} y={maxY+12*u}>Body · {fmtLen(body.width,unit)} {body.type==="Adapter"?"AF":"wide"} × {fmtLen(body.height,unit)} high</text>
+        {ports.map((p,i)=>{
+          const h=p.head, y=maxY+(19+i*16)*u;
+          const lines=mode==="finished" ? [
+            `Collar ${fmtDia(h.collarDia,unit)} × ${fmtLen(h.collarThk,unit)} · Neck ${fmtDia(h.neckDia,unit)} × ${fmtLen(h.neckLen,unit)}`,
+            `Head ${fmtDia(h.headOD,unit)} × ${fmtLen(h.headLen,unit)} · Bore ${fmtDia(h.bore,unit)} · C/F ${fmtLen(portDepth(body,p.slot)+headLength(h),unit)}`+(h.coneAngle?` · ${h.coneAngle}°`:"")
+          ] : [`Stock ${fmtDia(h.collarDia,unit)} × ${fmtLen(headLength(h),unit)} · Drill ${fmtDia(h.drill,unit)}, ${fmtLen(headLength(h)+portDepth(body,p.slot),unit)} deep`];
+          return <g key={p.slot}><text x={vb.x+3*u} y={y} fontWeight="bold">{p.label} · {h.name}</text>
+            {lines.map((line,j)=><text key={j} x={vb.x+3*u} y={y+(j+1)*3.8*u}>{line}</text>)}</g>;
+        })}
       </g>
-      <DimAlong x1={-body.width / 2} x2={body.width / 2} y={maxY + 7 * u} from={hh} label={body.type === "Adapter" ? `${fmtLen(body.width, unit)} AF` : fmtLen(body.width, unit)} ctx={base} />
     </svg>
   );
 }

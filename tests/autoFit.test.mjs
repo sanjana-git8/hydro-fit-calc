@@ -53,3 +53,18 @@ test("every thread, connection and seal yields a positive finite estimate", () =
     }
   }
 });
+
+test("all ferrule series sizes fit each active port and body", () => {
+  for (const shape of ["Tee","Elbow","Adapter"]) {
+    for (const [series,sizes] of Object.entries(ferrules)) for (const size of sizes) for (const form of forms) {
+      const selection=port({family:"Ferrule Degree",size:String(size),ferrule:series+" "+size,seal:"Ferrule Degree",form});
+      const result=fit(shape,selection,selection,selection);
+      for (const {head} of result.ports) {
+        assert.ok(head.headOD>size && head.pitch>0 && head.bore<head.headOD);
+        assert.ok(result.body.width>=head.collarDia);
+        assert.ok(head.name.includes(series+" "+size+" mm"));
+      }
+      assert.ok(Number.isFinite(weight(result)));
+    }
+  }
+});

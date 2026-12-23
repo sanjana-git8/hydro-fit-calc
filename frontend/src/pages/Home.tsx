@@ -15,9 +15,11 @@ import ResultsCards from "@/components/calculator/ResultsCards";
 import ShapesManager from "@/components/calculator/ShapesManager";
 import { useLibrary } from "@/lib/library";
 import {
-  BODY_TYPES, DEFAULT_MATERIAL_ID, MATERIALS, TYPE_LABEL, autoFit, fmtLen, n2, pieceGrams,
+  BODY_TYPES, SLOTS, DEFAULT_MATERIAL_ID, MATERIALS, TYPE_LABEL, autoFit, fmtLen, n2, pieceGrams,
 } from "@/lib/fitting";
 import type { BodyType, Unit } from "@/lib/fitting";
+
+const portIndex = {top:0,bottom:1,side:2} as const;
 
 const blueTrigger =
   "h-12 w-full rounded-xl border border-white/30 bg-[#1565C0] px-3 text-base font-semibold text-white shadow-inner transition-[background-color,border-color] duration-150 hover:bg-[#0D47A1] data-[popup-open]:bg-[#0D47A1] [&_svg]:text-white";
@@ -35,11 +37,10 @@ export default function Home() {
   const [managerOpen, setManagerOpen] = useState(false);
   const resultsRef = useRef<HTMLDivElement>(null);
 
-  const { body, ports, legs, overallWidth, overallHeight } = autoFit(shape, selections);
+  const { body, ports, legs, overallWidth, overallHeight } = autoFit(shape, SLOTS[shape].map(p=>selections[portIndex[p.slot]]));
   const material = MATERIALS.find((m) => m.id === materialId) ?? MATERIALS[0];
   function changeShape(next: BodyType) {
     setShape(next);
-    setSelections(previous => [previous[0], previous[1], defaultPort]);
   }
   const jobDescription = [body.name, material.name, ...ports.map(p => p.label + " " + p.head.name), qty + " pc"].join(" · ");
   const qtyN = Math.floor(Number(qty));
@@ -117,7 +118,7 @@ export default function Home() {
           {ports.map((p, i) => (
             <fieldset key={i} className="rounded-xl border border-slate-200 px-3 pb-3">
               <legend className="px-1 text-sm font-bold">{p.label}</legend>
-              <ThreadFields value={selections[i]} change={value => setSelections(previous => previous.map((old, j) => j === i ? value : old))}/>
+              <ThreadFields value={selections[portIndex[p.slot]]} change={value => setSelections(previous => previous.map((old, j) => j === portIndex[p.slot] ? value : old))}/>
             </fieldset>
           ))}
           <section className="space-y-1 rounded-xl bg-blue-50 p-3 text-sm" data-testid="auto-fitted-body">
